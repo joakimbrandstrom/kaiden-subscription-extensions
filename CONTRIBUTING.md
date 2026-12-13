@@ -1,0 +1,3 @@
+# Contributing
+
+Start with the issues and read AGENTS.md, docs/architecture.md and SECURITY.md. Discuss changes to authentication or trust boundaries before implementation. One focused branch and PR per issue; provide upstream evidence, pinned versions, test results and limitations. Do not submit tokens, auth files, private code or internal account information. Preserve provenance and upstream license notices. Until a project license is confirmed, do not assume permission to redistribute code from this repository or import third-party code. Please do not publish packages or releases before maintainer review.
