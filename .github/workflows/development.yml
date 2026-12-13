@@ -1,0 +1,65 @@
+name: Development checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  registration-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --offline --no-audit --no-fund
+      - run: npm run lint
+      - name: Fetch pinned Kaiden revisions
+        run: |
+          git init "$RUNNER_TEMP/kaiden"
+          git -C "$RUNNER_TEMP/kaiden" fetch --no-tags --depth=1 \
+            https://github.com/openkaiden/kaiden.git \
+            0121e1f14a3240079f97bb1d0d62c99348b604b7 \
+            fe39847a4255801fbe24d92cc9572a3bec975c0c
+      - name: Package and test the registration probe
+        run: |
+          npm run package
+          unzip -q dist/copilot-registration-probe.cdix -d "$RUNNER_TEMP/probe-unpacked"
+          npm test -- "$RUNNER_TEMP/kaiden" "$RUNNER_TEMP/probe-unpacked"
+
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm audit --audit-level=moderate
+
+  secret-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan commit history with Gitleaks
+        run: |
+          scan_dir=$(mktemp -d)
+          bundle="$scan_dir/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$bundle"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $bundle" | sha256sum --check
+          tar --extract --gzip --file "$bundle" --directory "$scan_dir" gitleaks
+          "$scan_dir/gitleaks" git --redact=100 --no-banner --log-opts=HEAD .
