@@ -12,11 +12,15 @@ jobs:
   registration-probe:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-          persist-credentials: false
+      - name: Clone public repository at the event revision
+        env:
+          CHECKOUT_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          CHECKOUT_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-tags --single-branch --depth 1 --branch "$CHECKOUT_BRANCH" \
+            "https://github.com/$CHECKOUT_REPOSITORY.git" "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$CHECKOUT_SHA"
       - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
         with:
           node-version: '24.22.3'
@@ -39,11 +43,15 @@ jobs:
   dependency-audit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-          persist-credentials: false
+      - name: Clone public repository at the event revision
+        env:
+          CHECKOUT_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          CHECKOUT_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-tags --single-branch --depth 1 --branch "$CHECKOUT_BRANCH" \
+            "https://github.com/$CHECKOUT_REPOSITORY.git" "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$CHECKOUT_SHA"
       - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
         with:
           node-version: '24.22.3'
@@ -53,12 +61,15 @@ jobs:
   secret-scan:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.head_ref) || github.ref }}
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Clone public repository at the event revision
+        env:
+          CHECKOUT_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          CHECKOUT_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-tags --single-branch --branch "$CHECKOUT_BRANCH" \
+            "https://github.com/$CHECKOUT_REPOSITORY.git" "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$CHECKOUT_SHA"
       - name: Scan commit history with Gitleaks
         run: |
           scan_dir=$(mktemp -d)
