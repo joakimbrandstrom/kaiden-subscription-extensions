@@ -2,6 +2,8 @@
 
 Status: design hypothesis, not verified compatibility.
 
+For the pinned source investigation, implementation gates and observed tests, see [upstream analysis](upstream-analysis.md), [compatibility matrix](compatibility-matrix.md), [threat model](threat-model.md) and [ADR 0001](architecture-decisions/0001-agent-managed-sandboxes.md). None establishes subscription readiness.
+
 ## Structure
 A monorepo with three independently packaged extensions:
 - extensions/copilot-subscription
