@@ -6,6 +6,8 @@ Use the **issue-6/security-review** branch, Kaiden **0.4.4**, its bundled OpenSh
 
 ## Install the launch probe
 
+Install the packaged `.cdix` with the scan directory below. Kaiden v0.4.4's **Add a local folder extension** action still requires an `engines.podman-desktop` field. The Kaiden-specific probe declares `engines.kaiden`, so that action rejects the folder even though Kaiden can activate the packaged probe. The dialog refers to manifest compatibility. [Kaiden folder loader](https://github.com/openkaiden/kaiden/blob/0121e1f14a3240079f97bb1d0d62c99348b604b7/packages/main/src/plugin/extension/extension-development-folders.ts#L134-L147)
+
 From your existing clone, quit Kaiden and run:
 
 ```sh
