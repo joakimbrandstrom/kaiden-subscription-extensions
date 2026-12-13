@@ -40,6 +40,9 @@ jobs:
           unzip -q dist/copilot-registration-probe.cdix -d "$RUNNER_TEMP/probe-unpacked"
           npm test -- "$RUNNER_TEMP/kaiden" "$RUNNER_TEMP/probe-unpacked"
 
+      - name: Test the local launch probe guards
+        run: node tests/launch-probe.cjs
+
   dependency-audit:
     runs-on: ubuntu-24.04
     steps:
