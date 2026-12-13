@@ -1,0 +1,9 @@
+{
+  "name": "copilot-registration-probe",
+  "displayName": "Copilot registration probe (launch disabled)",
+  "description": "Issue #1 external agent registration experiment",
+  "publisher": "subscription-research",
+  "version": "0.0.1",
+  "engines": { "kaiden": "0.4.4 || 0.6.0-next" },
+  "main": "./extension.js"
+}

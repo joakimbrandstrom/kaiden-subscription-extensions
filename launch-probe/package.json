@@ -1,0 +1,9 @@
+{
+  "name": "local-launch-probe",
+  "displayName": "Local sandbox launch probe",
+  "description": "Development test that writes a fixed marker inside a disposable sandbox",
+  "publisher": "subscription-research",
+  "version": "0.0.1",
+  "engines": { "kaiden": "0.4.4" },
+  "main": "./extension.js"
+}
